@@ -37,7 +37,9 @@ The brief is a contract. Its parts, in order:
 3. **The change:** an exact mapping table or exact before/after. Short briefs go inline;
    a long one goes in a file **inside the repo** (`Follow docs/.../brief.md exactly`),
    because agy resolves paths from the repo and can't reach `/tmp`. Delete it after if it
-   isn't worth keeping.
+   isn't worth keeping. Flash only takes briefs inline: told to follow a file, it reaches
+   for a shell tool and is denied. Pass inline briefs through a quoted heredoc
+   (`P=$(cat <<'MD' ... MD)`, then `-p "$P"`) so quotes in the text can't break the command.
 4. **Report:** "Print one line per file: `path — done` or `path — left: n (why)`."
 
 Then Claude: run the project's check (linter, guard script, typecheck, narrowest test) on
