@@ -35,9 +35,9 @@ The brief is a contract. Its parts, in order:
 2. **Rules:** "Do not run any shell command (not even checks); only read and edit files.
    Do not run git, commit, install or touch other files."
 3. **The change:** an exact mapping table or exact before/after. Short briefs go inline;
-   a long one goes in a file **inside the repo** (`Follow docs/.../brief.md exactly`),
-   because agy resolves paths from the repo and can't reach `/tmp`. Delete it after if it
-   isn't worth keeping. Flash only takes briefs inline: told to follow a file, it reaches
+   pass it inline through a quoted heredoc (`P=$(cat <<'MD' ... MD)`, then `-p "$P"`).
+   Pointing agy at a brief file (`Follow brief.md exactly`) makes both Flash and Hydrogen
+   reach for a shell tool to read it, which headless mode denies, and nothing lands. Flash only takes briefs inline: told to follow a file, it reaches
    for a shell tool and is denied. Pass inline briefs through a quoted heredoc
    (`P=$(cat <<'MD' ... MD)`, then `-p "$P"`) so quotes in the text can't break the command.
 4. **Report:** "Print one line per file: `path — done` or `path — left: n (why)`."
