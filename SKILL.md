@@ -65,6 +65,7 @@ should be gone (the old name, the old class) and read the whole diff.
 | `Waiting for authentication… authentication timed out` mid-sweep | Usually the account ran out of AI credits, not a sign-in problem | Run `agy` interactively once: the status bar shows `AI: Out of credits`. Fall back to a Claude subagent (Sonnet) for the rest; re-test later with `agy -p "Reply with exactly: OK" --model <id> --mode plan` |
 | One batch in a queue exits 1, others 0 | Same credit or auth cut-off mid-run | Re-run that batch's remaining files; the guard/check output gives the list |
 | Run stops making progress after the first file and never exits | Hang mid-run, not an auth prompt (no message printed) | Wrap every run in `timeout <s>`; review the files that landed and finish the rest yourself |
+| Run looks dead: no output, `ps` shows no `agy -p` | Long Hydrogen runs print nothing until they exit; the process name may not match your grep | Watch `git status` and the task exit notice. Kill only by the exact PID of a run you mean to stop: a pattern kill can stop a run that is mid-edit and leave a half-moved block |
 | Edits land but inline comments sit in odd JSX spots (`/* color-allow */` after an attribute) | Literal reading of the brief | Valid JSX; accept, or say where comments go in the brief |
 
 ## Common mistakes
