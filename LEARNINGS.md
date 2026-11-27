@@ -2,6 +2,17 @@
 
 Dated notes from real use. Newest first. Each one should also be reflected in SKILL.md.
 
+- **2026-11-28** — Gemini 4 now has three tiers in `agy models`: Hydrogen, Neon, Carbon
+  (`-low/-medium/-high`; Neon and Hydrogen also `-xhigh`), plus Argon and
+  `gemini-pro-orchestrator*`. Google's model cards: Neon leads agentic coding (Terminal-Bench
+  4.1 65.2% vs Hydrogen 57.0%), Carbon leads long-horizon rows (Agents' Last Exam 77.4%,
+  OSWorld-2.1 81.5%) but reports Terminal-Bench 4.0, so that row isn't comparable. Reported
+  price order: Hydrogen < Neon (~2x) < Carbon. Headless `Reply with exactly: OK` probe in
+  plan mode: Hydrogen 19 s, Neon 24 s, Carbon ~75 s (first call of the session, may include
+  a cold start). Routing changed: Hydrogen for exact-mapping sweeps, Neon when agy has to
+  work out the edit, Carbon as the last escalation only. Neon and Carbon not yet run on a
+  real edit brief; pilot first.
+
 - **2026-11-14** — Skill test: a fresh agent with only this skill renamed a function across
   3 files via Hydrogen, briefed in the 4-part format, verified with grep + diff, and
   committed itself. It put the brief in `/tmp`; briefs now go inside the repo.
