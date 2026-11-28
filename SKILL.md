@@ -74,30 +74,74 @@ should be gone (the old name, the old class) and read the whole diff.
   across every batch.
 - Keep files that another job is editing out of every brief.
 
-## Browser tasks (headless)
+## Browser tasks
 
-agy can drive a browser through the `chrome_devtools` MCP server
-(`agy mcp add chrome_devtools npx -y chrome-devtools-mcp@latest`). Headless mode denies
-both the MCP tool and every page it opens unless allowed for that run:
+agy drives Chrome through the `chrome-devtools-mcp` server. Two setups, pick one per task:
+
+| Server | Browser | Use when | Catch |
+|---|---|---|---|
+| `chrome_devtools` | agy's own Chrome profile (`~/.cache/chrome-devtools-mcp/chrome-profile`) | Default. Tasks that need one or two sign-ins | The user signs in there once (it persists) |
+| `chrome_everyday` | The user's own running Chrome, with all their sign-ins | The task needs an account that is only signed in there | Chrome asks "Allow" on every run; on macOS the run starts from Terminal.app |
+
+### One-time setup
 
 ```bash
-timeout 600 ~/.local/bin/agy -p "$P" --model <id> --mode accept-edits --print-timeout 0 \
-  --settings '{"permissions":{"allow":["mcp(chrome_devtools/*)","execute_url(https://example.com/*)"]}}'
+agy mcp add chrome_devtools npx -y chrome-devtools-mcp@latest
+agy mcp add chrome_everyday npx -- -y chrome-devtools-mcp@latest --autoConnect   # optional
 ```
 
-`mcp(chrome_devtools)` without `/*` is not enough. List each site in `execute_url(...)`
-instead of using `--dangerously-skip-permissions`. The server launches its own Chrome
-profile, not your everyday one: sign in to a site there once and it persists. agy follows
-the same limits as you on secrets, payments and keys: keep those steps for the human.
+`chrome_devtools`: the first run opens a fresh Chrome. To sign the user in before a task,
+open that profile for them; they sign in and close the window. The profile can't be open
+twice: while that window stays open, an agy run hangs silently until it closes.
+`open -na "Google Chrome" --args --user-data-dir="$HOME/.cache/chrome-devtools-mcp/chrome-profile" <url>`
 
-**The user's everyday Chrome** (their sign-ins): add a second server with
-`agy mcp add chrome_everyday npx -- -y chrome-devtools-mcp@latest --autoConnect`, and the
-user turns on remote debugging at `chrome://inspect/#remote-debugging` (Chrome 144+).
-`--autoConnect` reads Chrome's `DevToolsActivePort` file, which macOS may refuse to an
-agent's own shell ("operation not permitted", even after a Full Disk Access grant and a
-restart). Start the run from Terminal.app instead: write a `.command` script that runs
-`agy -p` and appends its output to a file, `open -a Terminal <script>.command`, then read
-the file. Restrict `execute_url` to the sites the task needs: this browser holds every account.
+`chrome_everyday`: the user turns on remote debugging at `chrome://inspect/#remote-debugging`
+(Chrome 144+) and clicks **Allow** in Chrome each time agy connects. That prompt is Chrome's
+protection: never try to get around it. Each `agy -p` run is a new connection, so put a whole
+job in one run. Ask the user to turn remote debugging off when the job is done.
+
+### Running a task
+
+`scripts/agy-browser.sh` does it all: reads the brief file in the shell and passes it inline,
+builds the per-run allow list, waits, and prints the report (last line `__DONE__ <exit>`).
+
+```bash
+bash scripts/agy-browser.sh brief.txt out.txt chrome_devtools https://console.example.com
+VIA_TERMINAL=1 bash scripts/agy-browser.sh brief.txt out.txt chrome_everyday \
+  https://console.example.com https://accounts.example.com
+```
+
+By hand: headless agy denies the MCP tool and every page unless allowed per run,
+`--settings '{"permissions":{"allow":["mcp(<server>/*)","execute_url(https://site/*)"]}}'`.
+`mcp(<server>)` without `/*` is not enough, and each site needs its own `execute_url` rule.
+List only the sites the task needs (add the sign-in host when an account switch may happen),
+never `--dangerously-skip-permissions`: `chrome_everyday` holds every account the user has.
+Runs take minutes and print nothing until the end; run the helper in the background.
+
+**Terminal.app is needed only for `chrome_everyday` on macOS.** `--autoConnect` reads Chrome's
+`DevToolsActivePort` file in Chrome's data folder. macOS refused that read (`EPERM`) to the
+agent's own shell, and a Full Disk Access grant plus an app restart did not change it: the
+agent's commands ran under a separate helper app that macOS checks on its own. The same run
+started with `open -a Terminal <script>.command` connected (`VIA_TERMINAL=1` does this).
+`chrome_devtools` needs none of it: agy launches that Chrome itself.
+
+### Writing a browser brief
+
+- Name the server: "Use ONLY the chrome_everyday MCP tools. Do not run shell commands."
+- Work in a NEW tab, close only that tab, never touch the user's other tabs (unless the brief
+  says to leave a page open for the user).
+- Check the signed-in account and the project or workspace on every page. Switch accounts only
+  through the account menu, and only to an account already signed in.
+- Give each stop an exact reply: a sign-in or code prompt (`NEEDS_USER_SIGN_IN`), a missing
+  account (`ACCOUNT_NOT_IN_CHROME`; never click "Add account").
+- The human does these and agy stops before them: passwords and codes, billing and payment,
+  creating or downloading keys and secrets, pasting a secret anywhere. End the brief on the
+  page where the human takes over and leave that tab open.
+- Read-only first: one run that lists what exists (accounts, projects, billing state), then a
+  run that changes things, with several steps in it (fewer Allow prompts) and a
+  one-line-per-item report.
+- When a step fails on a precondition (billing off, quota, a missing role), agy should cancel
+  and report it, not work around it. The report is a claim: check the result.
 
 ## Limits found in use (headless `agy -p`)
 
