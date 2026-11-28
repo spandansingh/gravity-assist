@@ -74,10 +74,27 @@ should be gone (the old name, the old class) and read the whole diff.
   across every batch.
 - Keep files that another job is editing out of every brief.
 
+## Browser tasks (headless)
+
+agy can drive a browser through the `chrome_devtools` MCP server
+(`agy mcp add chrome_devtools npx -y chrome-devtools-mcp@latest`). Headless mode denies
+both the MCP tool and every page it opens unless allowed for that run:
+
+```bash
+timeout 600 ~/.local/bin/agy -p "$P" --model <id> --mode accept-edits --print-timeout 0 \
+  --settings '{"permissions":{"allow":["mcp(chrome_devtools/*)","execute_url(https://example.com/*)"]}}'
+```
+
+`mcp(chrome_devtools)` without `/*` is not enough. List each site in `execute_url(...)`
+instead of using `--dangerously-skip-permissions`. The server launches its own Chrome
+profile, not your everyday one: sign in to a site there once and it persists. agy follows
+the same limits as you on secrets, payments and keys: keep those steps for the human.
+
 ## Limits found in use (headless `agy -p`)
 
 | Symptom | Cause | What to do |
 |---|---|---|
+| `no output produced — a tool required the "mcp" / "execute_url" permission` | Headless mode denies MCP tools and URLs by default | Allow them per run with `--settings` (see Browser tasks) |
 | `no output produced — a tool required the "command" permission` | Headless mode auto-denies shell tools. `--settings '{"permissions":{"allow":["command(...)"]}}'` did not take (v1.5.8). | Tell agy not to run commands; Claude runs the checks. Avoid `--dangerously-skip-permissions`. |
 | Plan-mode lookups refuse: "no grep_search / find_by_name tools" | Headless agy has no codebase search tool | Do read-only research yourself with rg/grep; it is faster |
 | `Waiting for authentication… authentication timed out` mid-sweep | Usually the account ran out of AI credits, not a sign-in problem | Run `agy` interactively once: the status bar shows `AI: Out of credits`. Fall back to a Claude subagent (Sonnet) for the rest; re-test later with `agy -p "Reply with exactly: OK" --model <id> --mode plan` |
