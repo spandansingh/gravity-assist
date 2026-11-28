@@ -90,6 +90,15 @@ instead of using `--dangerously-skip-permissions`. The server launches its own C
 profile, not your everyday one: sign in to a site there once and it persists. agy follows
 the same limits as you on secrets, payments and keys: keep those steps for the human.
 
+**The user's everyday Chrome** (their sign-ins): add a second server with
+`agy mcp add chrome_everyday npx -- -y chrome-devtools-mcp@latest --autoConnect`, and the
+user turns on remote debugging at `chrome://inspect/#remote-debugging` (Chrome 144+).
+`--autoConnect` reads Chrome's `DevToolsActivePort` file, which macOS may refuse to an
+agent's own shell ("operation not permitted", even after a Full Disk Access grant and a
+restart). Start the run from Terminal.app instead: write a `.command` script that runs
+`agy -p` and appends its output to a file, `open -a Terminal <script>.command`, then read
+the file. Restrict `execute_url` to the sites the task needs: this browser holds every account.
+
 ## Limits found in use (headless `agy -p`)
 
 | Symptom | Cause | What to do |
