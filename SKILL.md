@@ -1,6 +1,6 @@
 ---
 name: gravity-assist
-description: Use when handing execution work (multi-file edits, mechanical sweeps, refactors, renames, small fixes) from Claude Code to Google's Antigravity CLI (`agy`) and its Gemini models, when choosing between Gemini 4 Carbon, Neon, Hydrogen and Gemini 3.8 Flash, or when an `agy -p` run fails with "no output produced", "a tool required the command permission", "authentication timed out" or "Out of credits".
+description: Use when handing execution work (multi-file edits, mechanical sweeps, refactors, renames, small fixes) from Claude Code to Google's Antigravity CLI (`agy`) and its Gemini models, when choosing between Gemini 4 Carbon, Neon and Hydrogen, or when an `agy -p` run fails with "no output produced", "a tool required the command permission", "authentication timed out" or "Out of credits".
 ---
 
 # Gravity Assist
@@ -18,14 +18,14 @@ two), Carbon (frontier, long-horizon). Pick by how much agy has to work out for 
 
 | Work | Model id | Why |
 |---|---|---|
-| One file, fully specified: exact find/replace, a rename, a one-line fix | `gemini-3.8-flash-medium` | Cheapest; fine when there is nothing to decide |
+| One file, fully specified: exact find/replace, a rename, a one-line fix | `gemini-4-hydrogen-medium` | Cheapest listed id. `gemini-3.8-flash-*` is gone from `agy models` (Dec 2026): an unknown id makes agy print the model list and edit nothing |
 | Many files, exact mapping table: sweeps, token swaps, the same edit everywhere | `gemini-4-hydrogen-high` | Cheapest Gemini 4 tier, built for fast execution. Proven on a 4,600-edit sweep. Extra reasoning buys nothing when the brief decides every edit |
 | Many files where agy works out the edit: a feature from a spec, a refactor, fixing failing tests | `gemini-4-neon-high` | Best agentic coding on Google's cards: Terminal-Bench 4.1 65.2% vs Hydrogen 57.0%; CursorBench 4.1 65.4%. About 2x Hydrogen's price |
 | One long run across a package that Neon stalled on or lost the thread of | `gemini-4-carbon-high` | Best long-horizon rows: Agents' Last Exam 77.4% (Neon 75.8%, Hydrogen 71.6%), OSWorld-2.1 81.5% (Hydrogen 77.6%). Most expensive. Escalation only, never first |
 | Design, product calls, contrast/brand judgment, review | Claude | Mistakes here repeat across every file |
 | Read-only lookups ("where is X read, what is its default") | Claude, directly with grep/rg | Headless agy has no search tool (see Limits) |
 
-**Escalate one rung, not three retries.** Flash, then Hydrogen, then Neon, then Carbon. When a
+**Escalate one rung, not three retries.** Hydrogen medium, then Hydrogen high, then Neon, then Carbon. When a
 run lands wrong or stalls on a brief, first check the brief (it is usually the cause), then
 move up one model. Don't rerun the same model on the same brief more than once.
 
