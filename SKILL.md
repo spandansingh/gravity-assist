@@ -51,7 +51,8 @@ timeout 600 ~/.local/bin/agy -p "<brief>" --model gemini-4-hydrogen-high \
 The brief is a contract. Its parts, in order:
 1. **Scope:** "Edit ONLY these files:" plus the exact list.
 2. **Rules:** "Do not run any shell command (not even checks); only read and edit files.
-   Do not run git, commit, install or touch other files."
+   Do not run git, commit, install or touch other files.
+   Do not use any MCP tool."
 3. **The change:** an exact mapping table or exact before/after. Short briefs go inline;
    pass it inline through a quoted heredoc (`P=$(cat <<'MD' ... MD)`, then `-p "$P"`).
    Pointing agy at a brief file (`Follow brief.md exactly`) makes both Flash and Hydrogen
