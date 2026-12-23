@@ -156,6 +156,7 @@ started with `open -a Terminal <script>.command` connected (`VIA_TERMINAL=1` doe
 | One batch in a queue exits 1, others 0 | Same credit or auth cut-off mid-run | Re-run that batch's remaining files; the guard/check output gives the list |
 | Run stops making progress after the first file and never exits | Hang mid-run, not an auth prompt (no message printed) | Wrap every run in `timeout <s>`; review the files that landed and finish the rest yourself |
 | Run looks dead: no output, `ps` shows no `agy -p` | Long Hydrogen runs print nothing until they exit; the process name may not match your grep | Watch `git status` and the task exit notice. Kill only by the exact PID of a run you mean to stop: a pattern kill can stop a run that is mid-edit and leave a half-moved block |
+| `error: interrupted` at the timeout with zero files edited | One long brief for a whole feature (new files plus edits to several existing ones) | Split it to one or two files per run, or write it directly when the brief already spells out the code |
 | Edits land but inline comments sit in odd JSX spots (`/* color-allow */` after an attribute) | Literal reading of the brief | Valid JSX; accept, or say where comments go in the brief |
 
 ## Common mistakes
