@@ -71,6 +71,9 @@ should be gone (the old name, the old class) and read the whole diff.
 - **Parallel:** run 2 to 3 queues at once, each on disjoint files, from one worktree.
   `bash scripts/agy-batch.sh <batch-dir> <queue-index> <queue-count> <brief-file> <model>`
   runs one queue over `b*.txt` file lists and logs `bNN exit <code>` to `logs/done.txt`.
+- **Features on Neon:** split by layer into disjoint file lists (5 to 7 files each ran fine) and brief the
+  contracts: types, function signatures, step order, exact user-facing text, and the existing file to copy
+  each pattern from. If you are writing out the code itself, write it directly instead.
 - **Pilot first:** run one small batch, read its diff, then fan out. A bad brief repeats
   across every batch.
 - Keep files that another job is editing out of every brief.
